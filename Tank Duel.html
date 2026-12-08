@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <link rel="stylesheet" href="images/CoolButton.css">
+    <style>
+        .div1 {
+            border-radius: 15px;
+            border: 2px solid #73AD21;
+            width: 100px;
+            height: 5px;
+            background-color: rgb(0, 8, 255);
+        }
+
+        .div2 {
+            border-radius: 15px;
+            border: 2px solid #73AD21;
+            width: 100px;
+            height: 5px;
+        }
+
+        .div3 {
+            border-radius: 15px;
+            border: 2px solid #73ad2100;
+            width: 100px;
+            height: 5px;
+            background-color: rgba(255, 0, 0, 0.7);
+        }
+
+        #command {
+            position: absolute;
+            top: 300px;
+            width: 1150px;
+            text-align: center;
+            font-size: 30px;
+            border: 2px solid #000000;
+            background-color: rgb(255, 0, 0);
+            display: none;
+        }
+
+        #overlay {
+            position: fixed;
+            display: none;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        #text {
+            text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            font-size: 50px;
+            color: white;
+            background-color: white;
+            border: 5px solid black;
+            transform: translate(-50%, -50%);
+            -ms-transform: translate(-50%, -50%);
+        }
+
+        .bot {
+            position: fixed;
+            background-color: green;
+            border: 2px solid black;
+            left: 50%;
+            bottom: 0%;
+            width: 50%;
+            text-align: center;
+            font-size: 25px;
+            transform: translateX(-50%);
+        }
+
+        .tit {
+            position: fixed;
+            color: rgba(255, 255, 255, 0.1);
+            left: 50%;
+            top: 0%;
+            font-size: 100px;
+            transform: translateX(-50%);
+        }
+
+        .btn {
+            background-color: DodgerBlue;
+            border: 1px solid black;
+            width: 35px;
+            height: 35px;
+            border-radius: 7px;
+            color: white;
+            ;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .setArrowKey {
+            display: flex;
+            width: 120px;
+            /* background-color: rgb(255, 255, 255); */
+            flex-wrap: wrap-reverse;
+            justify-content: center;
+        }
+
+        .key_tit {
+            width: 120px;
+            text-align: center;
+            font-size: 24px;
+        }
+    </style>
+</head>
+
+<body style="background-color: green;" onkeydown="kdown(event)" onkeyup="kup(event)">
+
+    <div id="overlay" onclick="off()">
+        <div id="text">Overlay Text</div>
+    </div>
+    <!--
+<span style="background-color: rgb(0, 255, 0); border:2px solid rgb(0, 0, 0); color:yellow">Key for P1:WASD,GH,F</span>
+<span style="background-color: rgb(255, 255, 0); border:2px solid rgb(0, 0, 0);  color:rgb(0, 255, 0)">Key for P2:Arrow,56,4</span>
+-->
+    <label class="switch">
+        <input id="set_key_check" type="checkbox">
+        <span class="slider round"></span>
+    </label>CustomKeys-setting
+    <div class="key_tit" style="color:rgb(255, 255, 0);">Player 1</div>
+    <div class="setArrowKey">
+        <button id="fleft" class="btn" onkeydown="set_key(event,this)">a</button>
+        <button id="fdown" class="btn" onkeydown="set_key(event,this)">s</button>
+        <button id="fright" class="btn" onkeydown="set_key(event,this)">d</button>
+        <button id="fup" class="btn" onkeydown="set_key(event,this)">w</button>
+    </div>
+    <br>
+    <div class="setArrowKey">
+        <button id="fshoot" onkeydown="set_key(event,this)" class="btn" style="background-color: red;">f</button>
+        <button id="ftleft" onkeydown="set_key(event,this)" class="btn">g</button>
+        <button id="ftright" onkeydown="set_key(event,this)" class="btn">h</button>
+    </div>
+    <br>
+    <div class="key_tit" style="color:rgb(0, 255, 0);">Player 2</div>
+    <div class="setArrowKey">
+        <button id="sleft" onkeydown="set_key(event,this)" class="btn">&#8592;</button>
+        <button id="sdown" onkeydown="set_key(event,this)" class="btn">&#8595;</button>
+        <button id="sright" onkeydown="set_key(event,this)" class="btn">&#8594;</button>
+        <button id="sup" onkeydown="set_key(event,this)" class="btn">&#8593;</button>
+    </div>
+    <br>
+    <div class="setArrowKey">
+        <button id="sshoot" onkeydown="set_key(event,this)" class="btn" style="background-color: red;">4</button>
+        <button id="stleft" onkeydown="set_key(event,this)" class="btn">5</button>
+        <button id="stright" onkeydown="set_key(event,this)" class="btn">6</button>
+    </div>
+    <div id="items"
+        style="position: fixed; left:50%; top:0px; width:1150px; height:650px;background-color: #00000072;transform:translateX(-50%) ">
+
+        <span class="tit"><br>Tank &nbsp&nbsp&nbsp&nbsp Duel</span>
+        <div id="blocks" style="position:absolute   ; left:0px; top:0px;"></div>
+
+        <div id="tank1" life="100" style="position:absolute; left:200px; top:325px;">
+            <img id="body1" src="images/tank_body (1).png" width="40" height="50"
+                style="position:absolute; left:-20px; top:-25px">
+            <img id="head1" src="images/tank_head (1).png" width="25" height="50"
+                style="position:absolute; left:-12.5px; top:-40px;">
+        </div>
+
+        <div id="mid1" class="div3" style="position:absolute;"></div>
+        <div id="fro1" class="div1" style="position:absolute;"></div>
+        <div id="back1" class="div2" style="position:absolute;"></div>
+
+        <!-- <div id="tank2" style="position:absolute; left:100px; top:200px;">
+        <img id="body2" src="images/tank_body (2).png" width="40" height="50" style="position:absolute; left:-20px; top:-25px">
+        <img id="head2" src="images/tank_head (2).png" width="25" height="50" style="position:absolute; left:-12.5px; top:-40px">
+    </div>
+    <div id="tank3" style="position:absolute; left:200px; top:200px;">
+        <img id="body3" src="images/tank_body (3).png" width="40" height="50" style="position:absolute; left:-20px; top:-25px">
+        <img id="head3" src="images/tank_head (3).png" width="25" height="50" style="position:absolute; left:-12.5px; top:-40px">
+    </div>
+    <div id="tank4" style="position:absolute; left:300px; top:200px;">
+        <img id="body4" src="images/tank_body (4).png" width="40" height="50" style="position:absolute; left:-20px; top:-25px">
+        <img id="head4" src="images/tank_head (4).png" width="25" height="50" style="position:absolute; left:-12.5px; top:-40px">
+    </div> -->
+
+        <div id="tank5" life="100" style="position:absolute; left:950px; top:325px;">
+            <img id="body5" src="images/tank_body (5).png" width="40" height="50"
+                style="position:absolute; left:-20px; top:-25px">
+            <img id="head5" src="images/tank_head (5).png" width="25" height="50"
+                style="position:absolute; left:-12.5px; top:-40px">
+        </div>
+
+        <div id="mid2" class="div3" style="position:absolute;"></div>
+        <div id="fro2" class="div1" style="position:absolute;"></div>
+        <div id="back2" class="div2" style="position:absolute;"></div>
+
+        <div id="balls" style="position:absolute; left:0px; top:0px;">
+
+        </div>
+
+        <span class="bot">Team: @Trolls. @Woody's First Project.</span>
+        <script>
+            const xlength = 23;
+            const ylength = 13;
+            function on() {
+                document.getElementById("overlay").style.display = "block";
+            }
+
+            function off() {
+                document.getElementById("overlay").style.display = "none";
+            }
+            num = 1; var pp = 0;
+            document.getElementById("fro2").style.width = "100px";
+            document.getElementById("fro1").style.width = "100px";
+            document.getElementById("mid2").style.width = "100px";
+            document.getElementById("mid1").style.width = "100px";
+            ui = setInterval(eframe2, 10);
+            function eframe2() {
+                tank = document.getElementById("tank5");
+                if (Number(document.getElementById("tank5").getAttribute("life")) <= 0) {
+                    document.getElementById("head5").remove();
+                    document.getElementById("fro2").remove();
+                    document.getElementById("mid2").remove();
+                    document.getElementById("text").innerText = "Player 1 wins!\n Press F5 to restart.";
+                    on();
+                    document.getElementById("text").style.setProperty("color", "yellow");
+                    document.getElementById("text").style.setProperty("background-color", "green");
+                    clearInterval(ui);
+                    keys.clear();
+
+                    xxx = ptn(tank.style.left); yyy = ptn(tank.style.top);
+                    const node = document.createElement("div");
+                    node.innerHTML = '<iframe id=' + pp + ' src="images/BigEx.html" style="height:500px;width:500px;position:absolute;left:' + (xxx - 48) + 'px;top:' + (yyy - 72) + 'px;border:none;" title="Explosion"></iframe>'
+                    pp++;
+                    document.getElementById("items").appendChild(node);
+                } else {
+                    var back = document.getElementById("back2").style;
+                    back.top = ptn(tank.style.top) - 50 + "px";
+                    back.left = ptn(tank.style.left) - 50 + "px";
+                    var fro = document.getElementById("fro2").style;
+                    fro.top = ptn(tank.style.top) - 50 + "px";
+                    fro.left = ptn(tank.style.left) - 50 + "px";
+                    var mid = document.getElementById("mid2").style;
+                    mid.top = ptn(tank.style.top) - 50 + "px";
+                    mid.left = ptn(tank.style.left) - 50 + "px";
+                    //console.log(document.getElementById("tank5").getAttribute("life"));
+                    fro.width = Number(tank.getAttribute("life")) + "px";
+                    if (ptn(mid.width) > Number(tank.getAttribute("life"))) { mid.width = ptn(mid.width) - 0.15 + 'px'; }
+                }
+            }
+
+            uii = setInterval(eframe1, 10);
+            function eframe1() {
+                tank = document.getElementById("tank1");
+                if (Number(tank.getAttribute("life")) <= 0) {
+                    document.getElementById("head1").remove();
+                    document.getElementById("fro1").remove();
+                    document.getElementById("mid1").remove();
+                    document.getElementById("text").innerText = "Player 2 wins!\n Press F5 to restart.";
+                    on();
+                    document.getElementById("text").style.setProperty("color", "green");
+                    document.getElementById("text").style.setProperty("background-color", "yellow");
+                    clearInterval(uii);
+                    keys.clear();
+                    xxx = ptn(tank.style.left);
+                    yyy = ptn(tank.style.top);
+                    const node = document.createElement("div");
+                    node.innerHTML = '<iframe id=' + pp + ' src="images/BigEx.html" style=" height:500px;width:500px;position:absolute;left:' + (xxx - 48) + 'px;top:' + (yyy - 72) + 'px;border:none;" title="Explosion"></iframe>'
+
+                    pp++;
+                    document.getElementById("items").appendChild(node);
+                } else {
+                    var back = document.getElementById("back1").style;
+                    back.top = ptn(tank.style.top) - 50 + "px";
+                    back.left = ptn(tank.style.left) - 50 + "px";
+                    var fro = document.getElementById("fro1").style;
+                    fro.top = ptn(tank.style.top) - 50 + "px";
+                    fro.left = ptn(tank.style.left) - 50 + "px";
+                    var mid = document.getElementById("mid1").style;
+                    mid.top = ptn(tank.style.top) - 50 + "px";
+                    mid.left = ptn(tank.style.left) - 50 + "px";
+                    // console.log(tank.getAttribute("life"));
+                    fro.width = Number(tank.getAttribute("life")) + "px";
+                    if (ptn(mid.width) > Number(tank.getAttribute("life"))) { mid.width = ptn(mid.width) - 0.15 + 'px'; }
+                }
+            }
+
+            const balls_element = document.getElementById("balls");
+            class Point {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                }
+                rota(ang) {
+                    const result = new Point();
+                    result.x = this.x * Math.cos(ang * Math.PI / 180) - this.y * Math.sin(ang * Math.PI / 180);
+                    result.y = this.x * Math.sin(ang * Math.PI / 180) + this.y * Math.cos(ang * Math.PI / 180);
+                    return result;
+                }
+                plus(a) {
+                    return new Point(this.x + a.x, this.y + a.y);
+                }
+                minus(a) {
+                    return new Point(this.x - a.x, this.y - a.y);
+                }
+                distance(a) {
+                    return Math.sqrt((this.x - a.x) ** 2 + (this.y - a.y) ** 2);
+                }
+            }
+
+            const bls = document.getElementById("blocks");
+            var map = [
+                [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+                [1, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 1],
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+                [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+                [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+                [1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1],
+                [1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1],
+                [1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1],
+                [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+                [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+                [1, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 1],
+                [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+            ];
+            for (let i = 1; i <= ylength; i++) {
+                for (let j = 1; j <= xlength; j++) {
+                    if (map[i - 1][j - 1] == 1)
+                        bls.innerHTML += '<img id=" ' + i + " " + j + ' " src="images/block.png" width="50" height="50" style="position:absolute; left:' + (j * 50 - 50) + 'px; top:' + (i * 50 - 50) + 'px; ">';
+                    if (map[i - 1][j - 1] == 2)
+                        bls.innerHTML += '<img id=" ' + i + " " + j + ' " src="images/Mine.png" width="50" height="50" style="position:absolute; left:' + (j * 50 - 50) + 'px; top:' + (i * 50 - 50) + 'px; ">';
+
+                }
+                bls.innerHTML += '<br>';
+            }
+            for (let i = 1; i <= ylength; i++) {
+                for (let j = 1; j <= xlength; j++) {
+                    // it=document.getElementById(" "+i+" "+j+" ");
+                    // if(it!=null) ;  
+                    // console.warn(it.style.left+it.style.width);
+                }
+            }
+
+            var tank_num = [1, 5];
+            const mspeed = [0, 2, 2, 2, 2, 2];
+            let speed = [0, 0, 0, 0, 0, 0];
+            const mrot = [0, 1.5, 1.5, 1.5, 1.5, 1.5];
+            let rot = [0, 1.5, 1.5, 1.5, 1.5, 1.5];
+            let rotTower = [0, 0, 0, 0, 0, 0];
+            const keys_flag = new Map();
+            var keys = new Map([
+                ["fup", "w"],
+                ["fdown", "s"],
+                ["fleft", "a"],
+                ["fright", "d"],
+                ["ftleft", "g"],
+                ["ftright", "h"],
+                ["fshoot", "f"],
+
+                ["sup", "ArrowUp"],
+                ["sdown", "ArrowDown"],
+                ["sleft", "ArrowLeft"],
+                ["sright", "ArrowRight"],
+                ["stleft", "5"],
+                ["stright", "6"],
+                ["sshoot", "4"]
+            ]);
+            function set_key(event, b) {
+                if (document.getElementById("set_key_check").checked) {
+                    let key = String(event.key);
+                    keys.set(b.id, key);
+                    switch (key) {
+                        case "ArrowUp": b.innerHTML = "&#8593;"; break;
+                        case "ArrowDown": b.innerHTML = "&#8595;"; break;
+                        case "ArrowLeft": b.innerHTML = "&#8592;"; break;
+                        case "ArrowRight": b.innerHTML = "&#8594;"; break;
+                        case "Enter": b.innerHTML = "&#8626;"; break;
+                        case "Backspace": b.innerHTML = "&#8612;"; break;
+                        case "Alt": b.innerHTML = "Al"; break;
+                        case "Control": b.innerHTML = "Ctl"; break;
+                        case "Delete": b.innerHTML = "De"; break;
+                        case "Home": b.innerHTML = "Ho"; break;
+                        case "End": b.innerHTML = "En"; break;
+                        case "PageDown": b.innerHTML = "Pd"; break;
+                        case "PageUp": b.innerHTML = "Pu"; break;
+                        case "Insert": b.innerHTML = "In"; break;
+                        default: b.innerHTML = key;
+                    }
+                }
+
+            }
+            function kdown(event) {
+                if (!document.getElementById("set_key_check").checked) {
+                    let key = String(event.key);
+                    keys_flag.set(key, true);
+                    if (key == keys.get("fshoot")) shot(tank_num[0], tank_num[1]);
+                    if (key == keys.get("sshoot")) shot(tank_num[1], tank_num[0]);
+                }
+            }
+            function kup(event) {
+                if (!document.getElementById("set_key_check").checked) {
+                    let key = String(event.key);
+                    keys_flag.set(key, false);
+                }
+            }
+
+
+            id = setInterval(frame, 20);
+            function frame() {
+                if (0) {
+                    clearInterval(id);
+                } else {
+                    spin = 1;
+
+                    var tank = document.getElementById("tank" + tank_num[0]).style;
+
+                    if (Math.abs(speed[tank_num[0]]) <= mspeed[tank_num[0]]) {
+                        if (keys_flag.get(keys.get("fup")) && !keys_flag.get(keys.get("fdown"))) speed[tank_num[0]] += spin * 0.4;
+                        if (!keys_flag.get(keys.get("fup")) && keys_flag.get(keys.get("fdown"))) speed[tank_num[0]] -= spin * 0.4;
+                    }
+                    if (!keys_flag.get(keys.get("fup")) && !keys_flag.get(keys.get("fdown"))) {
+                        if (Math.abs(speed[tank_num[0]]) <= 0.4) speed[tank_num[0]] = 0;
+                        if (speed[tank_num[0]] > 0) speed[tank_num[0]] -= 0.4;
+                        if (speed[tank_num[0]] < 0) speed[tank_num[0]] += 0.4;
+                    }
+                    if (keys_flag.get(keys.get("fleft")) && !keys_flag.get(keys.get("fright")))
+                        rot[tank_num[0]] = -mrot[tank_num[0]];
+                    if (!keys_flag.get(keys.get("fleft")) && keys_flag.get(keys.get("fright")))
+                        rot[tank_num[0]] = +mrot[tank_num[0]];
+                    if (!keys_flag.get(keys.get("fleft")) && !keys_flag.get(keys.get("fright")))
+                        rot[tank_num[0]] = 0;
+
+                    tank.left = ptn(tank.left) + speed[tank_num[0]] * msin(tank.rotate) + 'px';
+                    tank.top = ptn(tank.top) - speed[tank_num[0]] * mcos(tank.rotate) + 'px';
+                    tank.rotate = dtn(tank.rotate) + rot[tank_num[0]] + 'deg';
+
+                    if (keys_flag.get(keys.get("ftleft")) && !keys_flag.get(keys.get("ftright")))
+                        rotTower[tank_num[0]] = -mrot[tank_num[0]] * 2;
+                    if (!keys_flag.get(keys.get("ftleft")) && keys_flag.get(keys.get("ftright")))
+                        rotTower[tank_num[0]] = +mrot[tank_num[0]] * 2;
+                    if (!keys_flag.get(keys.get("ftleft")) && !keys_flag.get(keys.get("ftright")))
+                        rotTower[tank_num[0]] = 0;
+
+                    var tower = document.getElementById("head" + tank_num[0]).style;
+                    tower.left = -12.5 + 15 * msin(tower.rotate) + 'px';
+                    tower.top = -25 - 15 * mcos(tower.rotate) + 'px';
+                    tower.rotate = dtn(tower.rotate) + rotTower[tank_num[0]] + 'deg';
+                    //collider
+                    for (let i = 1; i <= ylength; i++) for (let j = 1; j <= xlength; j++) if (map[i - 1][j - 1] == 1) {
+                        hit(tank, document.getElementById(" " + i + " " + j + " ").style);
+                    }
+                    var aa = new Point(ptn(tank.left), ptn(tank.top));
+                    if (map[Math.ceil(aa.y / 50) - 1][Math.ceil(aa.x / 50) - 1] == 2) {
+                        document.getElementById("tank" + 1).setAttribute("life", 0);
+                    }
+
+                    var tank = document.getElementById("tank" + tank_num[1]).style;
+                    spin = 1;
+                    if (Math.abs(speed[tank_num[1]]) <= mspeed[tank_num[1]]) {
+                        if (keys_flag.get(keys.get("sup")) && !keys_flag.get(keys.get("sdown"))) speed[tank_num[1]] += spin * 0.4;
+                        if (!keys_flag.get(keys.get("sup")) && keys_flag.get(keys.get("sdown"))) speed[tank_num[1]] -= spin * 0.4;
+                    }
+                    if (!keys_flag.get(keys.get("sup")) && !keys_flag.get(keys.get("sdown"))) {
+                        if (Math.abs(speed[tank_num[1]]) <= 0.4) speed[tank_num[1]] = 0;
+                        if (speed[tank_num[1]] > 0) speed[tank_num[1]] -= 0.4;
+                        if (speed[tank_num[1]] < 0) speed[tank_num[1]] += 0.4;
+                    }
+
+                    if (keys_flag.get(keys.get("sleft")) && !keys_flag.get(keys.get("sright")))
+                        rot[tank_num[1]] = -mrot[tank_num[1]];
+                    if (!keys_flag.get(keys.get("sleft")) && keys_flag.get(keys.get("sright")))
+                        rot[tank_num[1]] = +mrot[tank_num[1]];
+                    if (!keys_flag.get(keys.get("sleft")) && !keys_flag.get(keys.get("sright")))
+                        rot[tank_num[1]] = 0;
+
+                    tank.left = ptn(tank.left) + speed[tank_num[1]] * msin(tank.rotate) + 'px';
+                    tank.top = ptn(tank.top) - speed[tank_num[1]] * mcos(tank.rotate) + 'px';
+                    tank.rotate = dtn(tank.rotate) + rot[tank_num[1]] + 'deg';
+
+                    if (keys_flag.get(keys.get("stleft")) && !keys_flag.get(keys.get("stright")))
+                        rotTower[tank_num[1]] = -mrot[tank_num[1]] * 2;
+                    if (!keys_flag.get(keys.get("stleft")) && keys_flag.get(keys.get("stright")))
+                        rotTower[tank_num[1]] = +mrot[tank_num[1]] * 2;
+                    if (!keys_flag.get(keys.get("stleft")) && !keys_flag.get(keys.get("stright")))
+                        rotTower[tank_num[1]] = 0;
+
+                    var tower = document.getElementById("head" + tank_num[1]).style;
+                    tower.left = -12.5 + 15 * msin(tower.rotate) + 'px';
+                    tower.top = -25 - 15 * mcos(tower.rotate) + 'px';
+                    tower.rotate = dtn(tower.rotate) + rotTower[tank_num[1]] + 'deg';
+                    //collider
+                    for (let i = 1; i <= ylength; i++) for (let j = 1; j <= xlength; j++) if (map[i - 1][j - 1] == 1) {
+                        hit(tank, document.getElementById(" " + i + " " + j + " ").style);
+                    }
+
+                    var aa = new Point(ptn(tank.left), ptn(tank.top));
+                    if (map[Math.ceil(aa.y / 50) - 1][Math.ceil(aa.x / 50) - 1] == 2) {
+                        //     mine_x=Math.ceil(aa.y/50)-1;
+                        //      mine_y=Math.ceil(aa.x/50 )-1;
+                        //      document.getElementById(" "+mine_x+" "+mine_y+" ").src="images";
+                        document.getElementById("tank" + 5).setAttribute("life", 0);
+                    }
+                    hitT(document.getElementById("tank" + tank_num[0]).style, document.getElementById("tank" + tank_num[1]).style, tank_num[0]);
+                    hitT(document.getElementById("tank" + tank_num[1]).style, document.getElementById("tank" + tank_num[0]).style, tank_num[1]);
+                    // hitT( document.getElementById("head"+tank_num[1]).style, document.getElementById("head"+tank_num[0]).style,tank_num[1]  );
+
+                }
+            }
+
+            function ptn(s) { return Number(s.slice(0, s.length - 2)); }
+            function dtn(s) { return Number(s.slice(0, s.length - 3)); }
+            function msin(s) { if (typeof (s) != "string") return Math.sin(s * Math.PI / 180); else return Math.sin(dtn(s) * Math.PI / 180) };
+            function mcos(s) { if (typeof (s) != "string") return Math.cos(s * Math.PI / 180); else return Math.cos(dtn(s) * Math.PI / 180) };
+            function mtan(s) { if (typeof (s) != "string") return Math.tan(s * Math.PI / 180); else return Math.tan(dtn(s) * Math.PI / 180) };
+            const block_width = 53, block_height = 53;
+            const tank_width = 40, tank_height = 50;
+            const points_tank = [new Point(20, 25), new Point(-20, 25), new Point(20, -25), new Point(-20, -25)];
+            const points_block = [new Point(25, 25), new Point(-25, 25), new Point(25, -25), new Point(-25, -25)];
+            const direction = [new Point(1, 1), new Point(-1, -1), new Point(1, -1), new Point(-1, 1)];
+            function hit(tank, block) {//parameter must be style!
+                var center_tank = new Point(ptn(tank.left), ptn(tank.top));
+                var rot_tank = dtn(tank.rotate);
+                var center_block = new Point(ptn(block.left) + block_width / 2, ptn(block.top) + block_height / 2);
+                var rot_block = dtn(block.rotate);
+                var hits_t = points_tank.map(rotate_arrayt);
+                for (let aa of hits_t) {
+                    var dis = new Point();
+                    dis.x = mcos(rot_block) * (center_tank.x + aa.x - center_block.x) + msin(rot_block) * (center_tank.y + aa.y - center_block.y);
+                    dis.y = - msin(rot_block) * (center_tank.x + aa.x - center_block.x) + mcos(rot_block) * (center_tank.y + aa.y - center_block.y);
+                    if (dis.x >= - block_width / 2 && dis.x <= block_width / 2 && dis.y >= - block_height / 2 && dis.y <= block_height / 2) {
+
+                        if (Math.abs(dis.x) * block_width >= Math.abs(dis.y) * block_height) {
+                            tank.left = ptn(tank.left) + (block_width / 2 - Math.abs(dis.x)) * Math.sign(dis.x) * mcos(rot_block) + 'px';
+                            tank.top = ptn(tank.top) + (block_width / 2 - Math.abs(dis.x)) * Math.sign(dis.x) * msin(rot_block) + 'px';
+                        }
+                        if (Math.abs(dis.x) * block_width <= Math.abs(dis.y) * block_height) {
+                            tank.left = ptn(tank.left) - (block_height / 2 - Math.abs(dis.y)) * Math.sign(dis.y) * msin(rot_block) + 'px';
+                            tank.top = ptn(tank.top) + (block_height / 2 - Math.abs(dis.y)) * Math.sign(dis.y) * mcos(rot_block) + 'px';
+                        }
+                        // aa=aa.plus(center_tank);
+                        //  const node = document.createElement("div");
+                        // node.innerHTML='<iframe id='+pp+' src="images/Muzzle.html" style="height:300px;width:200px;position:absolute;left:'+(aa.x-3)+'px;top:'+(aa.y-3)+'px;border:none;" title="Explosion"></iframe>'
+                        // var idd = setInterval(frffff,500,pp);
+                        // function frffff(ppp){
+                        //   clearInterval(idd);
+                        //   const img = document.getElementById("items").getElementsByTagName("iframe");
+                        //   img[0].remove();
+                        //  }
+                        //  pp++; 
+                        // document.getElementById("items").appendChild(node);  
+                    }
+                }
+                function rotate_arrayt(value, index, array) {
+                    return value.rota(rot_tank);
+                }
+            }
+            function hitT(tank, block, num) {//parameter must be style!
+                var center_tank = new Point(ptn(tank.left), ptn(tank.top));
+                var rot_tank = dtn(tank.rotate);
+                var center_block = new Point(ptn(block.left), ptn(block.top));
+                var rot_block = dtn(block.rotate);
+                var hits_t = points_tank.map(rotate_arrayt);
+                for (let aa of hits_t) {
+                    var dis = new Point();
+                    dis.x = mcos(rot_block) * (center_tank.x + aa.x - center_block.x) + msin(rot_block) * (center_tank.y + aa.y - center_block.y);
+                    dis.y = - msin(rot_block) * (center_tank.x + aa.x - center_block.x) + mcos(rot_block) * (center_tank.y + aa.y - center_block.y);
+                    if (dis.x >= - tank_width / 2 && dis.x <= tank_width / 2 && dis.y >= - tank_height / 2 && dis.y <= tank_height / 2) {
+                        tank.left = ptn(tank.left) - speed[num] * msin(tank.rotate) + 'px';
+                        tank.top = ptn(tank.top) + speed[num] * mcos(tank.rotate) + 'px';
+                        tank.rotate = dtn(tank.rotate) + rot[num] + 'deg';
+                    }
+
+                }
+                function rotate_arrayt(value, index, array) {
+                    return value.rota(rot_tank);
+                }
+            }
+
+            var inter = new Map();
+            function shot(n, enemy) {
+                tank = document.getElementById("tank" + n).style;
+                tower = document.getElementById("head" + n).style;
+                let x = ptn(tank.left), y = ptn(tank.top), rot = dtn(tank.rotate);
+                rot += dtn(tower.rotate);
+                x += -12.5 + 30 * msin(rot);
+                y += -12.5 - 30 * mcos(rot);
+                balls_element.innerHTML += '<img id="ball' + num + '" src="images/cannonball.png" width="25" height="25" style="position:absolute; left:' + (x) + 'px; top:' + (y) + 'px; rotate:' + rot + 'deg">'
+                inter.set(num, setInterval(fly, 1, num))
+                num++;
+                function fly(p) {
+                    ball = document.getElementById("ball" + p).style;
+                    ball.left = ptn(ball.left) + 3 * msin(ball.rotate) + 'px';
+                    ball.top = ptn(ball.top) - 3 * mcos(ball.rotate) + 'px';
+                    var rot_ball = dtn(ball.rotate);
+                    var aa = new Point(ptn(ball.left) + 12.5 + 12.5 * Math.sin(rot_ball), ptn(ball.top) + 12.5 - 12.5 * Math.cos(rot_ball));
+                    if (map[Math.ceil(aa.y / 50) - 1][Math.ceil(aa.x / 50) - 1] == 1) {
+                        document.getElementById("ball" + p).remove();
+
+                        const node = document.createElement("div");
+                        node.innerHTML = '<iframe id=' + pp + ' src="images/Explosion.html" style="height:300px;width:200px;position:absolute;left:' + (aa.x - 19.2) + 'px;top:' + (aa.y - 28.8) + 'px;border:none;" title="Explosion"></iframe>'
+                        var idd = setInterval(fr, 500, pp);
+                        function fr(ppp) {
+                            clearInterval(idd);
+                            const img = document.getElementById("items").getElementsByTagName("iframe");
+                            img[0].remove();
+                        }
+                        pp++;
+                        document.getElementById("items").appendChild(node);
+                        clearInterval(inter.get(p));
+                        inter.delete(p);
+                    }
+                    e_tank = document.getElementById("tank" + enemy).style;
+
+                    var center_block = new Point(ptn(e_tank.left), ptn(e_tank.top));
+                    var rot_block = dtn(e_tank.rotate);
+                    var dis = new Point();
+                    dis.x = mcos(rot_block) * (aa.x - center_block.x) + msin(rot_block) * (aa.y - center_block.y);
+                    dis.y = - msin(rot_block) * (aa.x - center_block.x) + mcos(rot_block) * (aa.y - center_block.y);
+                    if (dis.x >= - tank_width / 2 && dis.x <= tank_width / 2 && dis.y >= - tank_height / 2 && dis.y <= tank_height / 2) {
+                        document.getElementById("ball" + p).remove();
+                        life = Number(document.getElementById("tank" + enemy).getAttribute("life"));
+                        life -= 15;
+                        document.getElementById("tank" + enemy).setAttribute("life", life);
+
+                        // console.log(life);
+                        const node = document.createElement("div");
+                        node.innerHTML = '<iframe id=' + pp + ' src="images/Explosion.html" style="height:300px;width:200px;position:absolute;left:' + (aa.x - 19.2) + 'px;top:' + (aa.y - 28.8) + 'px;border:none;" title="Explosion"></iframe>'
+                        var idd = setInterval(fr, 500, pp);
+                        function fr(ppp) {
+                            clearInterval(idd);
+                            const img = document.getElementById("items").getElementsByTagName("iframe");
+                            img[0].remove();
+                        }
+                        pp++;
+                        document.getElementById("items").appendChild(node);
+                        clearInterval(inter.get(p));
+                        inter.delete(p);
+                    }
+                }
+            }
+
+        </script>
+
+</body>
+
+</html>
